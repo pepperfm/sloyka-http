@@ -3,7 +3,7 @@
     "description": "HTTP entrypoint for the framework",
     "type": "library",
     "require": {
-        "pepperfm/sloyka-core": "^0.1.1",
+        "pepperfm/sloyka-core": "^0.2",
         "php": "^8.5",
         "php-di/php-di": "^7.1",
         "psr/container": "^2.0",
@@ -12,7 +12,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Framework\\Http\\": "src/"
+            "Sloyka\\Http\\": "src/"
         }
     },
     "license": "MIT"

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Http;
+namespace Sloyka\Http;
 
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;

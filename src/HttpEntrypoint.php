@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Http;
+namespace Sloyka\Http;
 
-use Framework\Core\Application;
+use Sloyka\Core\Application;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

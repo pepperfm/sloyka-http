@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Http;
+namespace Sloyka\Http;
 
 /* Only trusted source metadata and fixed messages; no raw exception dump. */
 final readonly class DiagnosticRenderer
