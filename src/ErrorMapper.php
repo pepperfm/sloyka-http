@@ -7,12 +7,11 @@ namespace Framework\Http;
 use Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Throwable;
 
-/** Единая безопасная политика HTTP errors без доверия к заголовкам исключений. */
+/* Единая безопасная политика HTTP errors без доверия к заголовкам исключений. */
 final class ErrorMapper
 {
-    public static function fromThrowable(Throwable $error): Response
+    public static function fromThrowable(\Throwable $error): Response
     {
         $input = $error instanceof InputError
             || $error instanceof RequestExceptionInterface
