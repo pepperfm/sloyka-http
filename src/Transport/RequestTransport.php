@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Transport;
 
 use Symfony\Component\HttpFoundation\Request;
 

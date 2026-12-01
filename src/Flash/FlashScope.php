@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Flash;
 
 use Symfony\Component\HttpFoundation\Request;
 
@@ -50,6 +50,17 @@ final class FlashScope
     {
         $scope = self::current() ?? throw new \LogicException('Flash requires an active HTTP request.');
         $scope->data = $data + $scope->data;
+    }
+
+    /**
+     * @internal
+     */
+    public static function clear(Request $request): void
+    {
+        $scope = self::current();
+        if ($scope !== null && $scope->request === $request) {
+            $scope->data = [];
+        }
     }
 
     /**

@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
+use Sloyka\Http\Errors\InputError;
+use Sloyka\Http\Flash\FlashScope;
+use Sloyka\Http\Middleware\MiddlewarePipeline;
+use Sloyka\Http\Transport\HostPolicy;
+use Sloyka\Http\Transport\RequestTransport;
 use Sloyka\Core\Application;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,10 +47,12 @@ final readonly class HttpEntrypoint
         $method = 'GET';
         $entered = false;
         $flashScope = null;
+        $proxyScope = null;
         $original = null;
         try {
             $method = $request->getRealMethod();
             $original = clone $request;
+            $proxyScope = $this->hosts->enterProxyScope();
             $this->hosts->validate($request);
             /* M1 не поддерживает HTTP method override и не меняет глобальные настройки Symfony. */
             if ($request->headers->has('X-HTTP-METHOD-OVERRIDE') || $request->getMethod() !== $method) {
@@ -57,7 +65,11 @@ final readonly class HttpEntrypoint
             $flashScope = FlashScope::enter($request);
             $preparationRequest = $this->transport->original($request);
             $prepare = function (Request $current) use ($preparationRequest): Response {
-                $response = $this->pipeline->run($current, $this->middleware, fn(Request $request): Response => $this->kernel->handle($request));
+                $response = $this->pipeline->run(
+                    $current,
+                    $this->middleware,
+                    fn(Request $request): Response => $this->kernel->handle($request)
+                );
                 if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
                     throw new \LogicException('Deferred responses are not supported.');
                 }
@@ -71,25 +83,32 @@ final readonly class HttpEntrypoint
             }
 
             $prepared = null;
-            $response = $this->pipeline->run($request, [$aroundPreparedResponse], static function (Request $current) use ($prepare, &$prepared): Response {
-                $response = $prepare($current);
-                $prepared = [$response, $response->getStatusCode(), $response->getContent()];
+            $response = $this->pipeline->run(
+                $request,
+                [$aroundPreparedResponse],
+                static function (Request $current) use ($prepare, &$prepared): Response {
+                    $response = $prepare($current);
+                    $prepared = [$response, $response->getStatusCode(), $response->getContent()];
 
-                return $response;
-            });
+                    return $response;
+                });
             if ([$response, $response->getStatusCode(), $response->getContent()] !== $prepared) {
                 throw new \LogicException('Prepared response boundary must preserve the prepared response, status and body.');
             }
 
             return $response;
-        } catch (\Throwable $error) {
-            $response = $this->diagnostics->response($error, $original);
+        } catch (\Throwable $e) {
+            $response = $this->diagnostics->response($e, $original);
             /* Error preparation не должна повторно разбирать некорректный method override. */
             return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
-            $flashScope?->leave();
-            if ($entered) {
-                $this->transport->leave($request);
+            try {
+                $flashScope?->leave();
+                if ($entered) {
+                    $this->transport->leave($request);
+                }
+            } finally {
+                $this->hosts->leaveProxyScope($proxyScope);
             }
         }
     }
@@ -160,8 +179,8 @@ final readonly class HttpEntrypoint
             };
             $response = $bootstrap()->get(self::class)->handle($request, $boundary);
             $assertClean();
-        } catch (\Throwable $error) {
-            $response = $policy->serverError($error, $original)->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
+        } catch (\Throwable $e) {
+            $response = $policy->serverError($e, $original)->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
             if (!self::headersAlreadySent()) {
                 header_remove();
             }

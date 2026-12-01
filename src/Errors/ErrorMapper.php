@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Errors;
 
 use Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface;
 use Symfony\Component\HttpFoundation\Response;

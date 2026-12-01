@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Diagnostics;
 
+use Sloyka\Http\Errors\ErrorMapper;
+use Sloyka\Http\Transport\HostPolicy;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -65,13 +67,14 @@ final readonly class DiagnosticPolicy
         ) {
             return false;
         }
-        foreach ($request->headers->keys() as $name) {
-            if (
-                str_starts_with($name, 'x-forwarded-')
-                || in_array($name, ['forwarded', 'x-forwarded', 'via', 'x-real-ip', 'cf-connecting-ip', 'true-client-ip', 'x-original-url', 'x-rewrite-url'], true)
-            ) {
-                return false;
-            }
+        if (
+            array_any($request->headers->keys(), fn($name) => str_starts_with($name, 'x-forwarded-')
+            || in_array($name, [
+                'forwarded', 'x-forwarded', 'via', 'x-real-ip', 'cf-connecting-ip', 'true-client-ip', 'x-original-url',
+                'x-rewrite-url',
+            ], true))
+        ) {
+            return false;
         }
         new HostPolicy(['localhost', '127.0.0.1', '[::1]'])->validate($request);
 

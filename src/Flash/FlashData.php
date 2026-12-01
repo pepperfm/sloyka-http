@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Flash;
 
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -43,7 +43,11 @@ final class FlashData
         if (!$request->hasSession() || !$request->getSession()->isStarted()) {
             throw new \LogicException('Redirect flash requires an active session.');
         }
-        $this->pending[$request] = ['response' => $response, 'target' => $response->getTargetUrl(), 'data' => $data];
+        $this->pending[$request] = [
+            'response' => $response,
+            'target' => $response->getTargetUrl(),
+            'data' => $data,
+        ];
     }
 
     /**

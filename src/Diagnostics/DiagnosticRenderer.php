@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Diagnostics;
 
 /*
  * Only trusted source metadata and fixed messages; no raw exception dump.
@@ -20,7 +20,10 @@ final readonly class DiagnosticRenderer
     public function render(\Throwable $error): string
     {
         $class = $error::class;
-        if (strlen($class) > 160 || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1) {
+        if (
+            strlen($class) > 160
+            || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1
+        ) {
             $class = 'Exception (class unavailable)';
         }
         $message = self::message($error);

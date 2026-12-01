@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Http\FlashScope;
+use Sloyka\Http\Flash\FlashScope;
 use Sloyka\Http\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 

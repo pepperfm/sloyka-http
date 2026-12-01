@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Middleware;
 
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,7 +58,9 @@ final readonly class MiddlewarePipeline
         };
 
         try {
-            $response = $handler instanceof MiddlewareContract ? $handler->handle($request, $next) : $handler($request, $next);
+            $response = $handler instanceof MiddlewareContract
+                ? $handler->handle($request, $next)
+                : $handler($request, $next);
             if (!$response instanceof Response) {
                 throw new \LogicException('Invalid middleware response.');
             }

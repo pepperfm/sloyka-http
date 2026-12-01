@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
+use Sloyka\Http\Errors\InputError;
+use Sloyka\Http\Transport\RequestValues;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 
@@ -50,7 +52,6 @@ final class Request extends RequestValues
 
             return is_array($values) ? $values : throw new InputError('Expected a JSON object in the request body.');
         }
-
         if (in_array($mediaType, ['application/x-www-form-urlencoded', 'multipart/form-data'], true)) {
             return $form;
         }

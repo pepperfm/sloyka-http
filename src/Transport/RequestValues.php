@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Http;
+namespace Sloyka\Http\Transport;
 
 /*
  * A single source of request data with typed conversion and defaults.
