@@ -40,6 +40,7 @@ final readonly class HttpEntrypoint
     {
         $method = 'GET';
         $entered = false;
+        $flashScope = null;
         $original = null;
         try {
             $method = $request->getRealMethod();
@@ -53,6 +54,7 @@ final readonly class HttpEntrypoint
             /* Подготовка ответа использует исходный HTTP method/protocol/transport, не изменяемый pipeline Request. */
             $this->transport->enter($request);
             $entered = true;
+            $flashScope = FlashScope::enter($request);
             $preparationRequest = $this->transport->original($request);
             $prepare = function (Request $current) use ($preparationRequest): Response {
                 $response = $this->pipeline->run($current, $this->middleware, fn(Request $request): Response => $this->kernel->handle($request));
@@ -85,6 +87,7 @@ final readonly class HttpEntrypoint
             /* Error preparation не должна повторно разбирать некорректный method override. */
             return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
+            $flashScope?->leave();
             if ($entered) {
                 $this->transport->leave($request);
             }

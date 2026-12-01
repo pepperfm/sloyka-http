@@ -56,6 +56,7 @@ final readonly class HttpModule implements ModuleContract
         ));
         $registration->define(MiddlewarePipeline::class, autowire(), overridable: false);
         $registration->define(RequestTransport::class, autowire(), overridable: false);
+        $registration->define(FlashData::class, autowire(), overridable: false);
         DiagnosticPolicy::class
             |> get(...)
             |> (fn($x) => autowire()

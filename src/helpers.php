@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sloyka\Http\FlashScope;
+use Sloyka\Http\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -10,4 +12,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 function json(mixed $data, int $status = 200, array $headers = []): JsonResponse
 {
     return new JsonResponse($data, $status, $headers);
+}
+
+function request(): Request
+{
+    return new Request(FlashScope::currentRequest());
 }
