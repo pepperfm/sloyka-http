@@ -8,7 +8,9 @@ use Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-/* Единая безопасная политика HTTP errors без доверия к заголовкам исключений. */
+/*
+ * Единая безопасная политика HTTP errors без доверия к заголовкам исключений.
+ */
 final class ErrorMapper
 {
     public static function fromThrowable(\Throwable $error): Response
@@ -20,7 +22,9 @@ final class ErrorMapper
         return self::response($input ? 400 : 500);
     }
 
-    /** @param array<string> $allowedMethods */
+    /**
+     * @param array<string> $allowedMethods
+     */
     public static function response(int $status, array $allowedMethods = []): Response
     {
         $headers = [];

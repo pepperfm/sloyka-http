@@ -11,10 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
-/* Владеет HTTP boundary; send выполняется только в SAPI entrypoint. */
+/*
+ * Владеет HTTP boundary; send выполняется только в SAPI entrypoint.
+ */
 final readonly class HttpEntrypoint
 {
-    /** @param list<\Closure|string> $middleware */
+    /**
+     * @param list<\Closure|string> $middleware
+     */
     public function __construct(
         private HttpKernelInterface $kernel,
         private HostPolicy $hosts,
@@ -51,7 +55,7 @@ final readonly class HttpEntrypoint
             $entered = true;
             $preparationRequest = $this->transport->original($request);
             $prepare = function (Request $current) use ($preparationRequest): Response {
-                $response = $this->pipeline->run($current, $this->middleware, fn (Request $request): Response => $this->kernel->handle($request));
+                $response = $this->pipeline->run($current, $this->middleware, fn(Request $request): Response => $this->kernel->handle($request));
                 if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
                     throw new \LogicException('Deferred responses are not supported.');
                 }
@@ -89,7 +93,7 @@ final readonly class HttpEntrypoint
 
     /**
      * @param callable(): Application $bootstrap
-     * @param (\Closure(): DiagnosticPolicy)|null $diagnostics Trusted config factory, evaluated inside the SAPI guard.
+     * @param (\Closure(): DiagnosticPolicy)|null $diagnostics trusted config factory, evaluated inside the SAPI guard
      * @param (\Closure(Request, \Closure(Request): Response): Response)|null $aroundPreparedResponse
      */
     public static function serve(
@@ -133,7 +137,9 @@ final readonly class HttpEntrypoint
             $original = clone $request;
             $method = $request->getRealMethod();
             if ($diagnostics !== null) {
-                /** @var mixed $candidate PHP does not enforce the callback PHPDoc return type. */
+                /**
+                 * @var mixed $candidate PHP does not enforce the callback PHPDoc return type
+                 */
                 $candidate = $diagnostics();
                 if (!$candidate instanceof DiagnosticPolicy) {
                     throw new \LogicException('Invalid diagnostic policy.');
@@ -175,6 +181,7 @@ final readonly class HttpEntrypoint
 
     /**
      * Состояние SAPI может измениться во время bootstrap/handler.
+     *
      * @phpstan-impure
      */
     private static function headersAlreadySent(): bool

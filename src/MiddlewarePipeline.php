@@ -8,7 +8,9 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Ленивое разрешение middleware, один синхронный next на каждом уровне. */
+/*
+ * Ленивое разрешение middleware, один синхронный next на каждом уровне.
+ */
 final readonly class MiddlewarePipeline
 {
     public function __construct(private ContainerInterface $container)
@@ -36,12 +38,12 @@ final readonly class MiddlewarePipeline
 
         $entry = $middleware[$index];
         $handler = $entry instanceof \Closure ? $entry : $this->container->get($entry);
-        if (!$handler instanceof \Closure && !$handler instanceof Middleware) {
+        if (!$handler instanceof \Closure && !$handler instanceof MiddlewareContract) {
             throw new \LogicException('Invalid middleware.');
         }
 
         $expectedRequest = $request;
-        $continuation = fn (Request $current): Response => $this->invoke($current, $middleware, $terminal, $index + 1);
+        $continuation = fn(Request $current): Response => $this->invoke($current, $middleware, $terminal, $index + 1);
         $next = static function (Request $candidate) use (&$expectedRequest, &$continuation): Response {
             $invoke = $continuation;
             $expected = $expectedRequest;
@@ -56,7 +58,7 @@ final readonly class MiddlewarePipeline
         };
 
         try {
-            $response = $handler instanceof Middleware ? $handler->handle($request, $next) : $handler($request, $next);
+            $response = $handler instanceof MiddlewareContract ? $handler->handle($request, $next) : $handler($request, $next);
             if (!$response instanceof Response) {
                 throw new \LogicException('Invalid middleware response.');
             }

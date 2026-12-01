@@ -7,13 +7,19 @@ namespace Sloyka\Http;
 use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 
-/* Точный allowlist хостов; trusted proxies не входят в M1. */
+/*
+ * Точный allowlist хостов; trusted proxies не входят в M1.
+ */
 final readonly class HostPolicy
 {
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     private array $allowedHosts;
 
-    /** @param list<string> $allowedHosts */
+    /**
+     * @param list<string> $allowedHosts
+     */
     public function __construct(array $allowedHosts)
     {
         if ($allowedHosts === []) {

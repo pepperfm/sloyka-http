@@ -7,9 +7,13 @@ namespace Sloyka\Http;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Around middleware: next действителен только в пределах handle. */
-interface Middleware
+/*
+ * Around middleware: next действителен только в пределах handle.
+ */
+interface MiddlewareContract
 {
-    /** @param \Closure(Request): Response $next */
+    /**
+     * @param \Closure(Request): Response $next
+     */
     public function handle(Request $request, \Closure $next): Response;
 }

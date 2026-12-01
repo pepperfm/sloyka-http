@@ -7,12 +7,16 @@ namespace Sloyka\Http;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Explicit local-only exception policy; never infer debug from request data. */
+/*
+ * Explicit local-only exception policy; never infer debug from request data.
+ */
 final readonly class DiagnosticPolicy
 {
     private DiagnosticRenderer $defaultRenderer;
 
-    /** @param (\Closure(\Throwable): string)|null $renderer Trusted renderer seam. */
+    /**
+     * @param (\Closure(\Throwable): string)|null $renderer trusted renderer seam
+     */
     public function __construct(
         string $root = '',
         private bool $enabled = false,
@@ -69,7 +73,7 @@ final readonly class DiagnosticPolicy
                 return false;
             }
         }
-        (new HostPolicy(['localhost', '127.0.0.1', '[::1]']))->validate($request);
+        new HostPolicy(['localhost', '127.0.0.1', '[::1]'])->validate($request);
 
         return true;
     }

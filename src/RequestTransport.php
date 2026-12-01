@@ -6,10 +6,14 @@ namespace Sloyka\Http;
 
 use Symfony\Component\HttpFoundation\Request;
 
-/* Исходный транспорт запроса, изолированный от изменений middleware. */
+/*
+ * Исходный транспорт запроса, изолированный от изменений middleware.
+ */
 final class RequestTransport
 {
-    /** @var \WeakMap<Request, Request> */
+    /**
+     * @var \WeakMap<Request, Request>
+     */
     private \WeakMap $originals;
 
     public function __construct()
@@ -17,7 +21,9 @@ final class RequestTransport
         $this->originals = new \WeakMap();
     }
 
-    /** @internal Вызывается только HTTP entrypoint после проверки запроса. */
+    /**
+     * @internal вызывается только HTTP entrypoint после проверки запроса
+     */
     public function enter(Request $request): void
     {
         if (isset($this->originals[$request])) {
@@ -26,13 +32,17 @@ final class RequestTransport
         $this->originals[$request] = clone $request;
     }
 
-    /* Копия исходного транспорта; не использовать для session или controller state. */
+    /*
+     * Копия исходного транспорта; не использовать для session или controller state.
+     */
     public function original(Request $request): Request
     {
         return clone ($this->originals[$request] ?? throw new \LogicException('No active HTTP transport.'));
     }
 
-    /** @internal */
+    /**
+     * @internal
+     */
     public function leave(Request $request): void
     {
         unset($this->originals[$request]);

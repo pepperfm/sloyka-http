@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\autowire;
 use function DI\get;
 use function DI\value;
 
-/* Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel. */
-final readonly class HttpModule implements Module
+/*
+ * Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel.
+ */
+final readonly class HttpModule implements ModuleContract
 {
     /**
      * @param list<string> $allowedHosts
@@ -30,7 +32,9 @@ final readonly class HttpModule implements Module
         return 'http';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return [];
@@ -47,15 +51,23 @@ final readonly class HttpModule implements Module
             $middleware[] = $item;
         }
         $registration->metadata('middleware', array_map(
-            static fn (\Closure|string $item): string => $item instanceof \Closure ? 'closure' : $item,
+            static fn(\Closure|string $item): string => $item instanceof \Closure ? 'closure' : $item,
             $middleware,
         ));
         $registration->define(MiddlewarePipeline::class, autowire(), overridable: false);
         $registration->define(RequestTransport::class, autowire(), overridable: false);
-        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class))->constructorParameter('diagnostics', get(DiagnosticPolicy::class)), overridable: false);
+        DiagnosticPolicy::class
+            |> get(...)
+            |> (fn($x) => autowire()
+                ->constructorParameter('middleware', value($middleware))
+                ->constructorParameter('transport', get(RequestTransport::class))
+                ->constructorParameter('diagnostics', $x))
+            |> (fn($x) => $registration->define(HttpEntrypoint::class, $x, overridable: false));
     }
 
-    /** @param array<array-key, mixed> $middleware */
+    /**
+     * @param array<array-key, mixed> $middleware
+     */
     private static function validateMiddleware(array $middleware): void
     {
         if (!array_is_list($middleware)) {

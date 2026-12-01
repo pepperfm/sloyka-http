@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
-/* Only trusted source metadata and fixed messages; no raw exception dump. */
+/*
+ * Only trusted source metadata and fixed messages; no raw exception dump.
+ */
 final readonly class DiagnosticRenderer
 {
     private ?string $root;
@@ -18,7 +20,7 @@ final readonly class DiagnosticRenderer
     public function render(\Throwable $error): string
     {
         $class = $error::class;
-        if (strlen($class) > 160 || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1) {
+        if (strlen($class) > 160 || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1) {
             $class = 'Exception (class unavailable)';
         }
         $message = self::message($error);
@@ -37,13 +39,13 @@ final readonly class DiagnosticRenderer
         $trace = implode('', $frames);
 
         return <<<HTML
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Application exception</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:60rem;margin:3rem auto;padding:0 1.5rem;color:#20242a;background:#fafafa}h1{line-height:1.2;overflow-wrap:anywhere}code{overflow-wrap:anywhere}small{color:#555}section{border-top:1px solid #ccc;padding-top:1rem}li{margin:.4rem 0}</style></head>
-<body><small>Sloyka · Local diagnostics · HTTP 500</small><h1>{$class}</h1><p>{$message}</p>
-<p><code>{$location}</code></p><section><h2>Stack locations</h2><ol>{$trace}</ol><p>Arguments, arbitrary exception messages and external paths are omitted.</p></section></body></html>
-HTML;
+            <!doctype html>
+            <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Application exception</title>
+            <style>body{font:16px/1.6 system-ui,sans-serif;max-width:60rem;margin:3rem auto;padding:0 1.5rem;color:#20242a;background:#fafafa}h1{line-height:1.2;overflow-wrap:anywhere}code{overflow-wrap:anywhere}small{color:#555}section{border-top:1px solid #ccc;padding-top:1rem}li{margin:.4rem 0}</style></head>
+            <body><small>Sloyka · Local diagnostics · HTTP 500</small><h1>{$class}</h1><p>{$message}</p>
+            <p><code>{$location}</code></p><section><h2>Stack locations</h2><ol>{$trace}</ol><p>Arguments, arbitrary exception messages and external paths are omitted.</p></section></body></html>
+            HTML;
     }
 
     private static function message(\Throwable $error): string
@@ -83,7 +85,7 @@ HTML;
             return '[external or unavailable source]';
         }
 
-        return $relative . ':' . $line;
+        return "$relative:$line";
     }
 
     private static function escape(string $value): string
